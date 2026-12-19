@@ -10,8 +10,8 @@ App para escuchar música, radio y videos en el celular, sin anuncios.
 
 ## Tu colección
 
-`coleccion.json` se rellena solo: cada ❤ en la app se guarda aquí (solo los datos y el link, no los archivos de música).
-Para activarlo: en la app, botón ⚙ → pega una clave de GitHub con permiso *Contents: Read and write* solo para este repositorio.
+Tus favoritas se guardan solas en el repositorio **privado** `mi-musica-coleccion` (archivo `coleccion.json`): cada ❤ en la app se guarda ahí (solo los datos y el link, no los archivos de música).
+Para activarlo: en la app, botón ⚙ → pega una clave de GitHub con permiso *Contents: Read and write* solo para `mi-musica-coleccion`.
 
 ## De dónde sale la música
 

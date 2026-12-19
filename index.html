@@ -223,7 +223,7 @@ async function upd(t,ch){const o=lib.get(t.id)||{...meta(t),fav:false,plays:0,ad
 const songsOnly=()=>[...lib.values()].filter(s=>!s.live&&!s.video);
 
 /* ---------- colección en GitHub ---------- */
-let gh={owner:'EliseoParedes',repo:'mi-musica',token:''},sync='';
+let gh={owner:'EliseoParedes',repo:'mi-musica-coleccion',token:''},sync='';
 try{Object.assign(gh,JSON.parse(localStorage.getItem('mm-gh')||'{}'))}catch(e){}
 const GHF='coleccion.json';
 const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
@@ -367,10 +367,10 @@ async function render(){
       '<h2 class="sec">Cómo sacar la clave (2 minutos)</h2><ol style="padding-inline-start:20px;margin:0">'+
       '<li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--acc)">github.com/settings/personal-access-tokens/new</a></li>'+
       '<li>Nombre: <b>Mi Música</b>. Vencimiento: el que quieras (por ejemplo 1 año).</li>'+
-      '<li>En <b>Repository access</b> elige <b>Only select repositories</b> → <b>mi-musica</b>.</li>'+
+      '<li>En <b>Repository access</b> elige <b>Only select repositories</b> → <b>mi-musica-coleccion</b>.</li>'+
       '<li>En <b>Permissions → Repository permissions → Contents</b> elige <b>Read and write</b>.</li>'+
       '<li>Toca <b>Generate token</b>, cópialo y pégalo arriba.</li></ol>'+
-      '<p class="foot">La clave queda guardada solo en este celular. Solo puede tocar el repositorio mi-musica, nada más de tu cuenta.</p>';
+      '<p class="foot">La clave queda guardada solo en este celular. Solo puede tocar tu repositorio privado mi-musica-coleccion, nada más de tu cuenta. Ese repositorio es privado: nadie más ve tu lista.</p>';
   }
   else if(v.name==='album'){setTitle(v.catName||'Álbum',true);V.innerHTML='<p class="empty">Cargando canciones…</p>';
     try{const a=await iaAlbum(v.id,v.catName);if(view!==v)return;shown=a.tracks;
@@ -501,7 +501,7 @@ addEventListener('appinstalled',()=>{deferredInstall=null;toast('✅ Mi Música 
 V.addEventListener('click',async e=>{if(!e.target.closest('[data-install]')||!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(x){}deferredInstall=null;render()});
 $('#gear').onclick=()=>{if(view.name!=='ajustes')go({name:'ajustes',tab:view.tab||view.name})};
 (async()=>{db=await openDB();try{navigator.storage?.persist?.()}catch(e){}await loadAll();render();
-  if(/github\.io$/.test(location.hostname)||gh.token){const n=await pullCollection();if(n&&(view.name==='home'||view.name==='lib'))render()}
+  if(gh.token){const n=await pullCollection();if(n&&(view.name==='home'||view.name==='lib'))render()}
   try{if('serviceWorker'in navigator&&/github\.io$|netlify\.app$/.test(location.hostname))navigator.serviceWorker.register('sw.js')}catch(e){}})();
 }
 </script>
