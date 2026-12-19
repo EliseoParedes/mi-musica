@@ -355,7 +355,12 @@ async function render(){
     $('#res').innerHTML=h||'<p class="empty">No encontré nada. Prueba con otra palabra.</p>';
   }
   else if(v.name==='ajustes'){setTitle('Ajustes',true);
-    V.innerHTML='<h2 class="sec">Tu colección en GitHub</h2><div class="msg">'+(gh.token?'✅ Conectado a <b>'+esc(gh.owner)+'/'+esc(gh.repo)+'</b>. Cada ❤ se guarda solo en el archivo <b>coleccion.json</b>.'+(sync?'<br><small>'+esc(sync)+'</small>':''):'Pega aquí tu clave de GitHub para que tus favoritas se guarden solas en tu repositorio y aparezcan en cualquier celular o computador.')+'</div>'+
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+    V.innerHTML='<h2 class="sec">Instalar la app</h2><div class="msg">'+(inst?'✅ Ya la tienes instalada en este aparato.':
+      deferredInstall?'<button class="btnp" data-install="1">Instalar Mi Música en este aparato</button>':
+      ios?'En iPhone: abre este link en <b>Safari</b> → botón <b>Compartir</b> (cuadrado con flecha) → <b>Agregar a inicio</b>.':
+      'En <b>Android</b>: menú ⋮ de Chrome → <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.<br>En <b>PC</b>: en Chrome o Edge, el ícono de instalar (pantalla con flecha) al final de la barra de dirección.')+'</div>'+
+      '<h2 class="sec">Tu colección en GitHub</h2><div class="msg">'+(gh.token?'✅ Conectado a <b>'+esc(gh.owner)+'/'+esc(gh.repo)+'</b>. Cada ❤ se guarda solo en el archivo <b>coleccion.json</b>.'+(sync?'<br><small>'+esc(sync)+'</small>':''):'Pega aquí tu clave de GitHub para que tus favoritas se guarden solas en tu repositorio y aparezcan en cualquier celular o computador.')+'</div>'+
       '<form id="ghf"><p class="foot" style="margin-bottom:4px">Repositorio</p><div class="srch" style="margin-top:0"><input id="gho" value="'+esc(gh.owner)+'" aria-label="Usuario de GitHub" autocapitalize="off"><input id="ghr" value="'+esc(gh.repo)+'" aria-label="Repositorio" autocapitalize="off"></div>'+
       '<p class="foot" style="margin-bottom:4px">Clave (token)</p><div class="srch" style="margin-top:0"><input id="ght" type="password" autocomplete="off" placeholder="'+(gh.token?'•••••••• guardada':'github_pat_…')+'" aria-label="Clave de GitHub"><button>Guardar</button></div></form>'+
       '<div class="chips"><button data-sync="1">Sincronizar ahora</button>'+(gh.token?'<button data-unlink="1">Quitar clave</button>':'')+'</div>'+
@@ -490,6 +495,10 @@ V.addEventListener('change',async e=>{if(e.target.id!=='files')return;
     await put({id:'f-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title:k>0?n.slice(k+3).trim():n,artist:k>0?n.slice(0,k).trim():'Mis MP3',cat:'Mis MP3',blob:f,fav:false,plays:0,added:Date.now()})}
   render()});
 
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(view.name==='ajustes')render()});
+addEventListener('appinstalled',()=>{deferredInstall=null;toast('✅ Mi Música instalada')});
+V.addEventListener('click',async e=>{if(!e.target.closest('[data-install]')||!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(x){}deferredInstall=null;render()});
 $('#gear').onclick=()=>{if(view.name!=='ajustes')go({name:'ajustes',tab:view.tab||view.name})};
 (async()=>{db=await openDB();try{navigator.storage?.persist?.()}catch(e){}await loadAll();render();
   if(/github\.io$/.test(location.hostname)||gh.token){const n=await pullCollection();if(n&&(view.name==='home'||view.name==='lib'))render()}
